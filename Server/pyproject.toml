@@ -70,6 +70,10 @@ where = ["src"]
 [tool.setuptools]
 py-modules = ["main"]
 
+# `uvx --from <local Server path>` reuses its cached build until one of these changes.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }]
+
 [tool.coverage.run]
 source = ["src"]
 omit = [

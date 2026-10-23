@@ -427,20 +427,13 @@ namespace MCPForUnity.Editor.Helpers
 
         /// <summary>
         /// Determines whether uvx should use --no-cache --refresh flags.
-        /// Returns true if DevModeForceServerRefresh is enabled OR if the server URL is a local path.
-        /// Local paths (file:// or absolute) always need fresh builds to avoid stale uvx cache.
+        /// Returns true only if DevModeForceServerRefresh is enabled. Local server paths stay cached;
+        /// the Server's [tool.uv] cache-keys rebuild it when its sources change.
         /// Note: --reinstall is not supported by uvx and will cause a warning.
         /// </summary>
         public static bool ShouldForceUvxRefresh()
         {
-            bool devForceRefresh = false;
-            try { devForceRefresh = EditorPrefs.GetBool(EditorPrefKeys.DevModeForceServerRefresh, false); } catch { }
-
-            if (devForceRefresh)
-                return true;
-
-            // Auto-enable force refresh when using a local path override.
-            return IsLocalServerPath();
+            try { return EditorPrefs.GetBool(EditorPrefKeys.DevModeForceServerRefresh, false); } catch { return false; }
         }
 
         private static bool _offlineCacheResult;
