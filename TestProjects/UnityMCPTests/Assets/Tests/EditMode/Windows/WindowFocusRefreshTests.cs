@@ -553,6 +553,28 @@ namespace MCPForUnityTests.Editor.Windows
             Assert.IsFalse(File.Exists(marker), "The cache check started an executable the user did not select.");
         }
 
+        [TestCase(false, "")]
+        [TestCase(true, "--no-cache --refresh ")]
+        public void LocalServerSource_ForcesARefreshOnlyInDevMode(bool devMode, string expected)
+        {
+            const string key = EditorPrefKeys.DevModeForceServerRefresh;
+            bool? previous = EditorPrefs.HasKey(key) ? EditorPrefs.GetBool(key) : (bool?)null;
+            try
+            {
+                EditorPrefs.SetBool(key, devMode);
+                // Fallback skips the offline probe, so only the refresh flags can appear.
+                MCPServiceLocator.Register<IPathResolverService>(new SlowPathResolver(delay: 0) { Fallback = true });
+                var context = WindowRefreshContext.Capture().Resolve();
+                Assert.IsTrue(AssetPathUtility.IsLocalServerPath(context.PackageSource));
+                Assert.AreEqual(expected, context.DevFlags);
+            }
+            finally
+            {
+                if (previous.HasValue) EditorPrefs.SetBool(key, previous.Value);
+                else EditorPrefs.DeleteKey(key);
+            }
+        }
+
         [Test]
         public void SourceThatIsNotAPath_AndUnreadablePackageFile_DoNotStopTheRefresh()
         {

@@ -124,11 +124,10 @@ namespace MCPForUnity.Editor.Helpers
             HasBackup = !string.IsNullOrEmpty(BackupPath) && Directory.Exists(BackupPath);
             DeployTarget = !string.IsNullOrEmpty(PackageRoot) && Directory.Exists(PackageRoot)
                 ? PackageRoot.Replace('\\', '/') : "Not found (check Packages/manifest.json)";
-            bool force = ForceRefresh || AssetPathUtility.IsLocalServerPath(PackageSource);
             // Even an offline probe executes the local server package. Remote HTTP does not need it.
-            bool offline = Transport != ConfiguredTransport.HttpRemote && !force && Paths.UvxValid
+            bool offline = Transport != ConfiguredTransport.HttpRemote && !ForceRefresh && Paths.UvxValid
                 && !Paths.HasFallback && ProbeOfflineCache(Paths.UvxPath, QuotedFromArgs);
-            DevFlags = AssetPathUtility.GetUvxDevFlags(force, offline);
+            DevFlags = AssetPathUtility.GetUvxDevFlags(ForceRefresh, offline);
             DevFlagList = DevFlags.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             return this;
         }
